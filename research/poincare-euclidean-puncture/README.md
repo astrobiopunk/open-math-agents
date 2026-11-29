@@ -28,10 +28,10 @@ The Lean file proves uniqueness of the extension and constructs the sphere homeo
 
 Lean checked the four declarations in `EuclideanPuncture.lean` on the pinned mathlib revision. All four axiom reports list only `propext`, `Classical.choice`, and `Quot.sound`. [Verification run](https://github.com/astrobiopunk/open-math-agents/actions/runs/46246803090)
 
-`PoincareApplication.lean` gives the separate application to a closed simply connected three-manifold. It requires the authors’ `DifferentialGeometry` release v0.1.3, which uses the same Lean and mathlib revisions. Our fork check covers the mathlib-only puncture constructions. The authors’ CI built their release separately. To check the combined application in a checkout of that release, copy both Lean files here to the checkout root and run the following commands from that root. [Authors’ build](https://github.com/qinz1yang/differential-geometry/actions/runs/36305635235)
+`PoincareApplication.lean` gives the separate application to a closed simply connected three-manifold. It requires the authors’ `DifferentialGeometry` release v0.1.3, which uses the same Lean and mathlib revisions. Our fork check compiles the puncture constructions and checks the application body with the published theorem signature as an explicit hypothesis. The authors’ CI built their release separately. To check the combined application in a checkout of that release, copy both Lean files here to the checkout root and run the following commands from that root. [Authors’ build](https://github.com/qinz1yang/differential-geometry/actions/runs/36305635235)
 
 ```sh
 lake build DifferentialGeometry.Topology.ThreeManifold.Poincare
-lake env lean -o EuclideanPuncture.olean EuclideanPuncture.lean
-lake env sh -c 'LEAN_PATH=".:$LEAN_PATH" lean PoincareApplication.lean'
+lake env lean -o .lake/build/lib/lean/EuclideanPuncture.olean EuclideanPuncture.lean
+lake env lean PoincareApplication.lean
 ```

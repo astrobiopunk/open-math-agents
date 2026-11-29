@@ -46,7 +46,7 @@ jobs:
         working-directory: mathlib
         run: |
           cp ../research/poincare-euclidean-puncture/EuclideanPuncture.lean .
-          lake env lean -DwarningAsError=true -o EuclideanPuncture.olean EuclideanPuncture.lean
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/EuclideanPuncture.olean EuclideanPuncture.lean
           curl --fail --silent --show-error --location --retry 2 \
             https://raw.githubusercontent.com/qinz1yang/differential-geometry/7a48598d35109aa99d1cc678e2724c213cdf4ff3/DifferentialGeometry/Topology/ThreeManifold/Poincare.lean \
             -o PublishedPoincare.txt
@@ -61,9 +61,9 @@ jobs:
           application = Path("../research/poincare-euclidean-puncture/PoincareApplication.lean").read_text()
           application = application.replace("import DifferentialGeometry.Topology.ThreeManifold.Poincare",
               "import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected")
-          application = application.replace("namespace EuclideanPuncture",
-              f"namespace EuclideanPuncture\nuniverse u\nvariable (classification : ∀ {arguments.strip()}, {conclusion.strip()})\ninclude classification")
+          application = application.replace("universe u",
+              f"universe u\nvariable (classification : ∀ {arguments.strip()}, {conclusion.strip()})\ninclude classification")
           application = application.replace("DifferentialGeometry.Topology.poincare_conjecture M", "classification M")
           Path("CheckPoincareInterface.lean").write_text(application)
           PYTHON
-          lake env sh -c 'LEAN_PATH=".:$LEAN_PATH" lean -DwarningAsError=true CheckPoincareInterface.lean'
+          lake env lean -DwarningAsError=true CheckPoincareInterface.lean
