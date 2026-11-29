@@ -3,7 +3,7 @@ on:
   push:
     branches: [research/poincare-euclidean-puncture]
     paths:
-      - research/poincare-euclidean-puncture/EuclideanPuncture.lean
+      - research/poincare-euclidean-puncture/*.lean
       - .github/workflows/check-euclidean-puncture.yml
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         working-directory: mathlib
         run: |
           lake --version
-          lake exe cache get Mathlib.Topology.Compactification.OnePoint.Sphere
+          lake exe cache get Mathlib.Topology.Compactification.OnePoint.Sphere Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
       - name: Check the puncture results and print their axioms
         working-directory: mathlib
         run: |
@@ -42,3 +42,28 @@ jobs:
           #print axioms EuclideanPuncture.sphere_iff_euclidean_puncture
           LEAN
           lake env lean -DwarningAsError=true CheckPuncture.lean
+      - name: Type-check the application against the published theorem signature
+        working-directory: mathlib
+        run: |
+          cp ../research/poincare-euclidean-puncture/EuclideanPuncture.lean .
+          lake env lean -DwarningAsError=true -o EuclideanPuncture.olean EuclideanPuncture.lean
+          curl --fail --silent --show-error --location --retry 2 \
+            https://raw.githubusercontent.com/qinz1yang/differential-geometry/7a48598d35109aa99d1cc678e2724c213cdf4ff3/DifferentialGeometry/Topology/ThreeManifold/Poincare.lean \
+            -o PublishedPoincare.txt
+          python3 - <<'PYTHON'
+          from pathlib import Path
+
+          # Universally quantify over a proof of the exact published signature.
+          # The authors' own CI checks its proof body on this revision.
+          source = Path("PublishedPoincare.txt").read_text()
+          signature = source.split("theorem poincare_conjecture\n", 1)[1].split(" := by", 1)[0]
+          arguments, conclusion = signature.rsplit(" :\n", 1)
+          application = Path("../research/poincare-euclidean-puncture/PoincareApplication.lean").read_text()
+          application = application.replace("import DifferentialGeometry.Topology.ThreeManifold.Poincare",
+              "import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected")
+          application = application.replace("namespace EuclideanPuncture",
+              f"namespace EuclideanPuncture\nuniverse u\nvariable (classification : ∀ {arguments.strip()}, {conclusion.strip()})\ninclude classification")
+          application = application.replace("DifferentialGeometry.Topology.poincare_conjecture M", "classification M")
+          Path("CheckPoincareInterface.lean").write_text(application)
+          PYTHON
+          lake env sh -c 'LEAN_PATH=".:$LEAN_PATH" lean -DwarningAsError=true CheckPoincareInterface.lean'
