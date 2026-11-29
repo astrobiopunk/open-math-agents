@@ -52,4 +52,35 @@ noncomputable def threeSphereOfEuclideanPuncture (p : X)
     X ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 :=
   (fill p).symm.trans (chart.onePointCongr.trans (onePointEquivSphereOfFinrankEq (by simp)))
 
+/-- Stereographic projection at the image of any prescribed point gives
+Euclidean coordinates on the entire complement of that point. -/
+noncomputable def euclideanPunctureOfThreeSphere (p : X)
+    (h : X ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
+    Puncture p ≃ₜ EuclideanSpace ℝ (Fin 3) := by
+  letI : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 4)) = 3 + 1) := ⟨by simp⟩
+  let chart := stereographic' 3 (h p)
+  have hs : h '' ({p} : Set X)ᶜ = chart.source := by
+    change h '' ({p} : Set X)ᶜ = (stereographic' 3 (h p)).source
+    rw [stereographic'_source]
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩ hy
+      exact hx (h.injective hy)
+    · intro hy
+      refine ⟨h.symm y, ?_, h.apply_symm_apply y⟩
+      intro he
+      exact hy ((h.apply_symm_apply y).symm.trans (congrArg h he))
+  exact (h.image _).trans ((Homeomorph.setCongr hs).trans
+    (chart.toHomeomorphSourceTarget.trans
+      ((Homeomorph.setCongr (stereographic'_target (n := 3) (h p))).trans
+        (Homeomorph.Set.univ _))))
+
+/-- At each prescribed point of a compact Hausdorff space, having a Euclidean
+puncture is equivalent to being a three-sphere. -/
+theorem sphere_iff_euclidean_puncture (p : X) :
+    Nonempty (X ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) ↔
+      Nonempty (Puncture p ≃ₜ EuclideanSpace ℝ (Fin 3)) :=
+  ⟨fun ⟨h⟩ => ⟨euclideanPunctureOfThreeSphere p h⟩,
+   fun ⟨h⟩ => ⟨threeSphereOfEuclideanPuncture p h⟩⟩
+
 end EuclideanPuncture

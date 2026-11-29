@@ -31,12 +31,14 @@ jobs:
         run: |
           lake --version
           lake exe cache get Mathlib.Topology.Compactification.OnePoint.Sphere
-      - name: Check both results and print their axioms
+      - name: Check the puncture results and print their axioms
         working-directory: mathlib
         run: |
           cp ../research/poincare-euclidean-puncture/EuclideanPuncture.lean CheckPuncture.lean
           cat >> CheckPuncture.lean <<'LEAN'
           #print axioms EuclideanPuncture.unique_extension
           #print axioms EuclideanPuncture.threeSphereOfEuclideanPuncture
+          #print axioms EuclideanPuncture.euclideanPunctureOfThreeSphere
+          #print axioms EuclideanPuncture.sphere_iff_euclidean_puncture
           LEAN
           lake env lean -DwarningAsError=true CheckPuncture.lean
