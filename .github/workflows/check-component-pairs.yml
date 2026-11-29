@@ -1,0 +1,53 @@
+name: Verify the Erdős component-pair lemmas
+on:
+  push:
+    branches: [research/erdos1052-component-pairs]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      OMA_FC: /mnt/desk/fc
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /research/erdos1052-component-pairs/ComponentPairs.lean
+            /reductions/Erdos1052.erdos_1052.R1.lean
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.lean
+      - name: Prepare ephemeral runner
+        run: |
+          sudo mkdir -p /mnt/desk
+          sudo chown "$USER" /mnt/desk
+          if [ -d /usr/local/lib/android/sdk ]; then sudo rm -rf /usr/local/lib/android/sdk; fi
+          if [ -d /usr/share/dotnet ]; then sudo rm -rf /usr/share/dotnet; fi
+          df -h /mnt/desk
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: google-deepmind/formal-conjectures
+          ref: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          path: fc
+          persist-credentials: false
+      - name: Get pinned mathlib
+        run: |
+          mv fc "$OMA_FC"
+          cd "$OMA_FC"
+          lake exe cache get
+      - name: Check the four lemmas and their axioms
+        run: |
+          mkdir -p "$OMA_FC/OMAReductions"
+          cp reductions/Erdos1052.erdos_1052.R1.lean "$OMA_FC/OMAReductions/R_Erdos1052_erdos_1052_R1.lean"
+          cp reductions/Erdos1052.erdos_1052.R1.H2.R1.lean "$OMA_FC/OMAReductions/R_Erdos1052_erdos_1052_R1_H2_R1.lean"
+          cp research/erdos1052-component-pairs/ComponentPairs.lean "$OMA_FC/ComponentPairs.lean"
+          cd "$OMA_FC"
+          printf '\n[[lean_lib]]\nname = "OMAReductions"\nglobs = ["OMAReductions.+"]\n' >> lakefile.toml
+          lake build OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1
+          for name in remaining_balance completion_iff positive_pair prefix_two; do echo "#print axioms UnitaryComponentPairs.$name" >> ComponentPairs.lean; done
+          lake env lean ComponentPairs.lean
