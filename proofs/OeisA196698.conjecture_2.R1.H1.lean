@@ -1,8 +1,9 @@
 import OMAReductions.R_OeisA196698_conjecture_2_R1
 
-/-! Endpoint bands in Lei Zhou's sequence. A small row supplies a prime
-divisor for each of its four signs. Along the factorial progression it
-remains a divisor, while all candidate values grow beyond it. -/
+/-! Endpoint bands for Charles R. Greathouse IV's zero-term conjecture
+for Lei Zhou's sequence. A prime divisor of each candidate in the seed
+row remains a divisor along the factorial progression. At the upper end
+the strict endpoint inequality keeps the translated exponent positive. -/
 
 namespace TernaryEndpointBands
 
