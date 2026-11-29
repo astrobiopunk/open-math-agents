@@ -193,3 +193,7 @@ end contributes at most $4D$ candidates. Thus along this progression
 $a(n)\le\varepsilon n+4D$. Taking arbitrarily small $\varepsilon$ proves
 the conditional result. The period depends on $\varepsilon$; this bound
 provides no index with zero survivors.
+
+## Lean verification of a fixed-sieve obstruction
+
+Specializing the shared theorem to base 3 gives an arithmetic progression of lower exponents for every sufficiently large upper exponent n. If k is any earlier exponent in the periodic tail at a positive multiple of the period behind n, both candidates 3ⁿ − 3ᵏ − 1 and 3ⁿ − 3ᵏ + 1 escape every prime of the chosen finite sieve. The modulus may include 3. Lean 4.33.1 checked the full proof. Establishing infinitely many indices with no prime candidates still requires a way to handle these survivors. [Verified shared proof](https://github.com/astrobiopunk/open-math-agents/blob/3908c241cd0070ddf3f7137b84403aea6c6f52d0/research/a196697/FixedDivisors.lean)
