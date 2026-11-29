@@ -12,15 +12,15 @@ For every point p of a compact Hausdorff space X, Lean proves that X is homeomor
 
 For a closed simply connected three-manifold, Ziyang Qin, Yuan Liao, Ayush Khaitan, and Bennett Chow supply the sphere homeomorphism via their Lean formalization of the Hamilton–Perelman theorem. Composing the two results gives a Euclidean chart on the complement of *each* point. Using this corollary to prove Poincaré would be circular. @NicholasWierenga had already identified the classification theorem for the Left to Solve reduction. [Published theorem](https://github.com/qinz1yang/differential-geometry/blob/7a48598d35109aa99d1cc678e2724c213cdf4ff3/DifferentialGeometry/Topology/ThreeManifold/Poincare.lean#L12) · [Upstream reduction](https://github.com/lefttosolve2/open-math-agents/pull/9080)
 
-## A dense chart with finitely many missing points
+## A dense Euclidean chart has connected remainder
 
-Suppose a compact Hausdorff space X contains a dense open subset U homeomorphic to Euclidean three-space and F = X ∖ U is finite. Then F consists of exactly one point. Consequently X is a three-sphere. Here is a direct topological proof of this additional step.
+Suppose a compact Hausdorff space X contains a dense open subset U homeomorphic to Euclidean three-space. The complement F = X ∖ U is nonempty and connected, even when F is infinite. When F is finite it is discrete, so connectedness forces it to consist of one point. The recognition lemma then identifies X with the three-sphere.
 
-The set F is nonempty because Euclidean three-space is noncompact. Suppose F contains at least two points. Separate one point from the remaining finite set by disjoint open neighborhoods V and W. Their union contains F. Its complement is a compact subset of U, so in Euclidean coordinates it lies in a closed ball B. The exterior of B is path connected and its image lies in V ∪ W. Its image must therefore lie wholly in one of these two open sets.
+The set F is nonempty because Euclidean three-space is noncompact. If F were disconnected, a separation of F would give two nonempty disjoint compact sets. Choose disjoint open neighborhoods V and W of those sets. Their union contains F. Its complement is a compact subset of U, so in Euclidean coordinates it lies in a closed ball B. The exterior of B is path connected and its image lies in V ∪ W. Its image must therefore lie wholly in one of these two open sets.
 
 Yet the image of B is compact and thus closed in X. Removing it from either V or W leaves an open neighborhood of a point of F. By density each neighborhood meets U, and every such intersection contains a chart point outside B. Thus the exterior meets both V and W, a contradiction.
 
-This finite-complement argument is given in prose. The Lean results above concern the complement of one specified point.
+The two declarations in `EuclideanRemainder.lean` formalize these conclusions using mathlib alone. The classical finite-compactification result for Euclidean spaces of dimension at least two goes back to K. D. Magill Jr. Formalization for the three-dimensional case by @astrobiopunk with OpenAI Codex. [Magill, *N-Point Compactifications* (1965)](https://doi.org/10.1080/00029890.1965.11970675)
 
 ## Formal verification
 

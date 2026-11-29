@@ -7,7 +7,8 @@ import Mathlib.Topology.Connected.TotallyDisconnected
 
 This is the classical one-end argument for Euclidean space. The exterior of
 a ball is connected, and in a compact Hausdorff compactification every
-neighborhood of a remainder point meets that exterior.
+neighborhood of a remainder point meets that exterior. For the classical
+finite-remainder case see K. D. Magill Jr., *N-Point Compactifications* (1965).
 -/
 
 open Set Metric Topology
@@ -34,7 +35,7 @@ private theorem preconnected_exterior {r : ℝ} (hr : 0 < r) :
       have hnorm : r < ‖x‖ := by simpa using hx
       have hn := (hr.trans hnorm).ne'
       refine ⟨⟨‖x‖, ‖x‖⁻¹ • x⟩, ⟨hnorm, ?_⟩, ?_⟩
-      · simp [mem_sphere, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg x), hn]
+      · simp [norm_smul, hn]
       · simp [scale, smul_smul, hn]
   rw [← him]
   exact (isPreconnected_Ioi.prod hs).image scale
