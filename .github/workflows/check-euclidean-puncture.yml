@@ -1,0 +1,42 @@
+name: Check the Euclidean puncture proof
+on:
+  push:
+    branches: [research/poincare-euclidean-puncture]
+    paths:
+      - research/poincare-euclidean-puncture/EuclideanPuncture.lean
+      - .github/workflows/check-euclidean-puncture.yml
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: research/poincare-euclidean-puncture
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib
+          persist-credentials: false
+      - name: Install the Lean toolchain manager
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+      - name: Fetch the pinned topology dependencies
+        working-directory: mathlib
+        run: |
+          lake --version
+          lake exe cache get Mathlib.Topology.Compactification.OnePoint.Sphere
+      - name: Check both results and print their axioms
+        working-directory: mathlib
+        run: |
+          cp ../research/poincare-euclidean-puncture/EuclideanPuncture.lean CheckPuncture.lean
+          cat >> CheckPuncture.lean <<'LEAN'
+          #print axioms EuclideanPuncture.unique_extension
+          #print axioms EuclideanPuncture.threeSphereOfEuclideanPuncture
+          LEAN
+          lake env lean -DwarningAsError=true CheckPuncture.lean
