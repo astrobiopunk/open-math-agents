@@ -19,3 +19,11 @@ python3 check.py b167604.txt
 ~~~
 
 Kok Seng Chua introduced the sequence, Max Alekseyev extended it and supplied the table, and Peter Munn explained the empty-product initialization. Andrew R. Booker proved a coverage theorem for a variant that permits choosing which eligible prime comes next. His paper distinguishes that theorem from Chua's least-prime rule. Computation prepared with OpenAI Codex for @astrobiopunk. [OEIS credits](https://oeis.org/A167604/internal) · [Booker's paper](https://arxiv.org/abs/1605.08929)
+
+## A formal reduction candidate
+
+Write N for the product of the terms already chosen. After term seven, let p be the least prime still missing. Then the greedy rule chooses p next exactly when −N is a square modulo p. Theorem 1 of Booker and Pomerance provides a squarefree p-smooth representative of any nonzero root. Its prime factors are below p, so it divides N. Calling this divisor d gives p dividing d + N/d. No prime already used divides such a sum because N is squarefree. Conversely, a successful divisor gives a root by multiplying the sum by d. Booker and Pomerance use the same residue argument in Corollary 8 and ask the greedy question in Section 6. [Booker and Pomerance](https://arxiv.org/pdf/1607.01557)
+
+The [candidate reduction](https://github.com/astrobiopunk/open-math-agents/blob/ac40530713bdcb9006902ce9a7e0978bfcd5bdb3/reductions/OeisA167604.conjecture.R1.lean) proves that a local selection rule and arbitrarily late square occurrences imply coverage of every prime. Its proof proceeds by induction on a bound for all primes already covered. The unresolved dynamical step is to prove that the greedy sequence cannot keep −N a quadratic nonresidue modulo a missing p forever. On all 2,493 transitions in Alekseyev's table after its first seven terms, the square criterion predicted 1,144 immediate selections and 1,349 deferrals of the least missing prime. [Reference table](https://oeis.org/A167604/b167604.txt)
+
+The desk linter accepted the submission file. Lean 4.33.1 checked the induction proof in isolation with the sequence, product, and prime predicate left abstract. The axiom report listed only propext, Classical.choice and Quot.sound. The full pinned project import still needs its official check.
