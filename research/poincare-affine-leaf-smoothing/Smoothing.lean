@@ -159,9 +159,34 @@ theorem smoothing_of_locally_constant {m : ℕ} (K : SimplicialComplex ℝ (Spac
   · rintro y ⟨a, ha⟩
     exact ha.mono fun z hz _ => hz.trans ha.self_of_nhds.symm
 
+/-- On the transition annulus, the transverse norm exceeds the support
+radius of the inner cutoff. Here Q and T are the complementary operators
+I minus the input projector and I minus the candidate, respectively. -/
+theorem transverse_annulus_bound {m : ℕ} (a b y : Space m)
+    (Q T : Space m →L[ℝ] Space m) {c h : ℝ}
+    (hc : 0 < c) (hc1 : c ≤ 1) (hh : 0 < h)
+    (hnear : ‖y - b‖ ≤ h / 4) (hann : 16 * h ≤ c * ‖y - a‖)
+    (hangle : c * ‖b - a‖ ≤ ‖Q (b - a)‖)
+    (hclose : ‖Q - T‖ ≤ c / 8) (hT : ‖T‖ ≤ 2) : 4 * h < ‖T (y - a)‖ := by
+  have hsmall := ((Q - T).le_opNorm (b - a)).trans
+    (mul_le_mul_of_nonneg_right hclose (norm_nonneg _))
+  have hshift := (T.le_opNorm (y - b)).trans
+    (mul_le_mul_of_nonneg_right hT (norm_nonneg _))
+  have hsplit : Q (b - a) = (Q - T) (b - a) + (T (y - a) - T (y - b)) := by
+    rw [← map_sub, show (y - a) - (y - b) = b - a by abel]
+    change Q (b - a) = Q (b - a) - T (b - a) + T (b - a)
+    abel
+  have hsum := norm_add_le ((Q - T) (b - a)) (T (y - a) - T (y - b))
+  rw [← hsplit] at hsum
+  have htri : ‖y - a‖ ≤ ‖y - b‖ + ‖b - a‖ := by
+    simpa only [sub_add_sub_cancel] using norm_add_le (y - b) (b - a)
+  have hscale := mul_le_mul_of_nonneg_left htri hc.le
+  have hcy := mul_le_mul_of_nonneg_right hc1 (norm_nonneg (y - b))
+  linarith [norm_sub_le (T (y - a)) (T (y - b))]
+
 /-- A localized transverse weight. The functions absorb the radius scales and
 squaring from the smooth cutoffs in the fixed-point proof. -/
-def leafWeight {m : ℕ} (η χ : ℝ → ℝ) (a : Space m)
+noncomputable def leafWeight {m : ℕ} (η χ : ℝ → ℝ) (a : Space m)
     (L : Submodule ℝ (Space m)) (y : Space m) : ℝ :=
   η ‖(y - a) - L.starProjection (y - a)‖ * χ ‖y - a‖
 
