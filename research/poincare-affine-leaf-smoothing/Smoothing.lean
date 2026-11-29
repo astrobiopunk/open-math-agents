@@ -3,6 +3,7 @@ import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -157,5 +158,51 @@ theorem smoothing_of_locally_constant {m : ℕ} (K : SimplicialComplex ℝ (Spac
     exact local_secants K hfin a (P₀ a) (hs a)
   · rintro y ⟨a, ha⟩
     exact ha.mono fun z hz _ => hz.trans ha.self_of_nhds.symm
+
+/-- A localized transverse weight. The functions absorb the radius scales and
+squaring from the smooth cutoffs in the fixed-point proof. -/
+def leafWeight {m : ℕ} (η χ : ℝ → ℝ) (a : Space m)
+    (L : Submodule ℝ (Space m)) (y : Space m) : ℝ :=
+  η ‖(y - a) - L.starProjection (y - a)‖ * χ ‖y - a‖
+
+/-- If the transverse cutoff vanishes throughout the transition annulus,
+the weight is exactly constant on a germ of the affine leaf through y. -/
+theorem leafWeight_germ {m : ℕ} (η χ : ℝ → ℝ) (a y : Space m)
+    (L : Submodule ℝ (Space m)) (inner outer : ℝ)
+    (hinner : ∀ t < inner, χ t = 1) (houter : ∀ t > outer, χ t = 0)
+    (hann : inner ≤ ‖y - a‖ → ‖y - a‖ ≤ outer →
+      η ‖(y - a) - L.starProjection (y - a)‖ = 0) :
+    ∀ᶠ z in 𝓝 y, z - y ∈ L → leafWeight η χ a L z = leafWeight η χ a L y := by
+  have agrees {z : Space m} (hz : z - y ∈ L) :
+      (z - a) - L.starProjection (z - a) = (y - a) - L.starProjection (y - a) := by
+    rw [show z - a = (z - y) + (y - a) by abel, map_add,
+      Submodule.starProjection_eq_self_iff.mpr hz]
+    abel
+  have hn : Continuous (fun z : Space m => ‖z - a‖) := (continuous_id.sub continuous_const).norm
+  rcases lt_or_ge ‖y - a‖ inner with hi | hi
+  · filter_upwards [hn.continuousAt.eventually_lt continuousAt_const hi] with z hz
+    intro hzy
+    simp only [leafWeight, agrees hzy, hinner _ hz, hinner _ hi]
+  rcases lt_or_ge outer ‖y - a‖ with ho | ho
+  · filter_upwards [continuousAt_const.eventually_lt hn.continuousAt ho] with z hz
+    intro _
+    simp only [leafWeight, houter _ hz, houter _ ho, mul_zero]
+  · exact Eventually.of_forall fun z hzy => by
+      simp only [leafWeight, agrees hzy, hann hi ho, zero_mul]
+
+/-- A plane selected as the locally unique fixed point of a function of
+finitely many weights inherits their exact affine-leaf constancy. -/
+theorem fixed_plane_leaf_germ {m : ℕ} {ι : Type*} [Finite ι]
+    (weights : ι → Space m → Submodule ℝ (Space m) → ℝ)
+    (selectPlane : (ι → ℝ) → Submodule ℝ (Space m))
+    (P : Space m → Submodule ℝ (Space m)) (y : Space m)
+    (hfixed : selectPlane (fun i => weights i y (P y)) = P y)
+    (hunique : ∀ᶠ z in 𝓝 y, selectPlane (fun i => weights i z (P y)) = P y → P z = P y)
+    (hgerms : ∀ i, ∀ᶠ z in 𝓝 y, z - y ∈ P y → weights i z (P y) = weights i y (P y)) :
+    ∀ᶠ z in 𝓝 y, z - y ∈ P y → P z = P y := by
+  filter_upwards [Filter.eventually_all.mpr hgerms, hunique] with z hz hu
+  intro hzy
+  apply hu
+  exact (congrArg selectPlane (funext fun i => hz i hzy)).trans hfixed
 
 end AffineLeafSmoothing

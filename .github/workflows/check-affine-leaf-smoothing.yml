@@ -37,5 +37,7 @@ jobs:
           #print axioms AffineLeafSmoothing.finite_transverse_models
           #print axioms AffineLeafSmoothing.extend_compact_germs
           #print axioms AffineLeafSmoothing.smoothing_of_locally_constant
+          #print axioms AffineLeafSmoothing.leafWeight_germ
+          #print axioms AffineLeafSmoothing.fixed_plane_leaf_germ
           LEAN
           lake env lean -DwarningAsError=true CheckSmoothing.lean
