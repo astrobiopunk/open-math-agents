@@ -30,7 +30,7 @@ jobs:
         working-directory: mathlib
         run: |
           lake --version
-          lake exe cache get Mathlib.Topology.Compactification.OnePoint.Sphere Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+          lake exe cache get Mathlib.Analysis.Normed.Module.Connected Mathlib.Topology.Connected.TotallyDisconnected Mathlib.Topology.Compactification.OnePoint.Sphere Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
       - name: Check the puncture results and print their axioms
         working-directory: mathlib
         run: |
@@ -67,3 +67,13 @@ jobs:
           Path("CheckPoincareInterface.lean").write_text(application)
           PYTHON
           lake env lean -DwarningAsError=true CheckPoincareInterface.lean
+
+      - name: Verify the connected remainder and finite-complement recognition
+        working-directory: mathlib
+        run: |
+          cp ../research/poincare-euclidean-puncture/EuclideanRemainder.lean CheckRemainder.lean
+          cat >> CheckRemainder.lean <<'LEAN'
+          #print axioms EuclideanPuncture.connected_euclidean_remainder
+          #print axioms EuclideanPuncture.sphere_of_finite_euclidean_remainder
+          LEAN
+          lake env lean -DwarningAsError=true CheckRemainder.lean
