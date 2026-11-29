@@ -65,6 +65,41 @@ theorem local_secants {m : ℕ} (K : SimplicialComplex ℝ (Space m))
     exact mem_iUnion₂.mpr ⟨t, ⟨ht, by simpa [Finset.union_eq_right.mpr hst] using ht⟩, hyt⟩
   exact ⟨r, hr, fun u hu v hv => h s hs.1 hs.2 u (near hu) v (near hv)⟩
 
+/-- For general continuous input, finitely many ambient balls cover the
+carrier. On each ball a single plane separates every carrier secant and its
+projector stays within the prescribed tolerance of every input projector there. -/
+theorem finite_transverse_models {m : ℕ} (K : SimplicialComplex ℝ (Space m))
+    [DecidableEq (Space m)] (hfin : K.faces.Finite) (P₀ : K.space → Submodule ℝ (Space m))
+    (hcont : Continuous (fun x : K.space => (P₀ x).starProjection))
+    (hs : ∀ a : K.space, ∀ s ∈ K.faces, (a : Space m) ∈ convexHull ℝ (s : Set (Space m)) →
+      ∀ u ∈ starCarrier K s, ∀ v ∈ starCarrier K s, u - v ∈ P₀ a → u = v)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (centers : Finset K.space) (r : K.space → ℝ),
+      K.space ⊆ ⋃ a ∈ centers, ball a.val (r a) ∧
+      ∀ a ∈ centers, 0 < r a ∧
+        (∀ x : K.space, x.val ∈ ball a.val (r a) →
+          dist (P₀ x).starProjection (P₀ a).starProjection < ε) ∧
+        ∀ u ∈ K.space ∩ ball a.val (r a), ∀ v ∈ K.space ∩ ball a.val (r a),
+          u - v ∈ P₀ a → u = v := by
+  classical
+  have radii (a : K.space) : ∃ r : ℝ, 0 < r ∧
+      (∀ x : K.space, x.val ∈ ball a.val r →
+        dist (P₀ x).starProjection (P₀ a).starProjection < ε) ∧
+      ∀ u ∈ K.space ∩ ball a.val r, ∀ v ∈ K.space ∩ ball a.val r,
+        u - v ∈ P₀ a → u = v := by
+    obtain ⟨s, hspos, hsep⟩ := local_secants K hfin a (P₀ a) (hs a)
+    obtain ⟨d, hdpos, hd⟩ := Metric.continuousAt_iff.mp (hcont.continuousAt (x := a)) ε hε
+    refine ⟨min d s, lt_min hdpos hspos, fun x hx => hd (lt_of_lt_of_le hx (min_le_left _ _)), ?_⟩
+    have sub : K.space ∩ ball a.val (min d s) ⊆ K.space ∩ ball a.val s :=
+      inter_subset_inter_right _ (ball_subset_ball (min_le_right _ _))
+    exact fun u hu v hv => hsep u (sub hu) v (sub hv)
+  choose r hr using radii
+  have hc : IsCompact K.space := hfin.isCompact_biUnion fun t _ => t.finite_toSet.isCompact_convexHull ℝ
+  obtain ⟨centers, hcover⟩ := hc.elim_finite_subcover
+    (fun a : K.space => ball a.val (r a)) (fun _ => isOpen_ball)
+    (fun x hx => mem_iUnion.mpr ⟨⟨x, hx⟩, mem_ball_self (hr ⟨x, hx⟩).1⟩)
+  exact ⟨centers, r, hcover, fun a _ => hr a⟩
+
 /-- A locally constant function on a compact subset has a locally constant
 ambient germ at each point, with the prescribed value. -/
 theorem extend_compact_germs {E F : Type*} [MetricSpace E] [Nonempty F]

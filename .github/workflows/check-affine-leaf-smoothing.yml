@@ -34,6 +34,7 @@ jobs:
           lake exe cache get "${modules[@]}"
           cat >> CheckSmoothing.lean <<'LEAN'
           #print axioms AffineLeafSmoothing.local_secants
+          #print axioms AffineLeafSmoothing.finite_transverse_models
           #print axioms AffineLeafSmoothing.extend_compact_germs
           #print axioms AffineLeafSmoothing.smoothing_of_locally_constant
           LEAN
