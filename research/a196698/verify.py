@@ -1,4 +1,4 @@
-"""Verify the composite bands and the three positive terms using Python 3."""
+"""Verify the composite bands and the positive terms using Python 3."""
 
 from itertools import product
 from math import gcd, isqrt, lcm
@@ -54,7 +54,11 @@ def verify_bands():
 
 
 # (n, k, sign on 3**k, Pocklington base). The constant term is +1.
-WITNESSES = ((7400, 7128, -1, 2), (7401, 6413, 1, 2), (7402, 5940, -1, 3))
+WITNESSES = (
+    (7400, 7128, -1, 2), (7401, 6413, 1, 2), (7402, 5940, -1, 3),
+    (7499, 5820, -1, 2), (7621, 6793, -1, 2), (9659, 6920, -1, 2),
+    (11359, 9167, -1, 2),
+)
 
 
 def verify_primes():

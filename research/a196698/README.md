@@ -80,3 +80,116 @@ Run `python3 verify.py` from this directory with assertions enabled. It
 uses the Python standard library only. The witnesses establish positivity,
 without determining the exact three counts. The infinite-zero conjecture
 remains open. Research and certificate verification by @astrobiopunk with Codex.
+
+## A periodic sieve across the whole range of k
+
+There is an explicit arithmetic progression of indices on which more than
+53.3% of the exponent classes in a complete period have a proper divisor
+for **each** of their four candidates. Fewer than 0.568 signed candidates
+per exponent class survive on average. In particular, along this progression
+$\limsup a(n)/n\le 0.567621$. Both counts are exact rational computations.
+The estimate grows linearly with $n$, leaving the zero-term question open.
+
+The progression is $n\equiv R\pmod P$. The verifier contains $R$ in
+decimal and constructs $P$ as 5040 times the product of the primes from
+11 through 421. We sieve by primes $5\le p\le500000$ for which the
+multiplicative order $d$ of 3 modulo $p$ divides 5040 or $5040q$ for
+one such $q$. Each hit is a proper divisor since even the least candidate
+exceeds 500000 for $n\ge13$.
+
+For a given $p$ and signs $s,c$, the sieve marks precisely the classes of
+$k$ for which $3^k\equiv-s(3^R+c)\pmod p$. Put $p$ in group
+$q=d/\gcd(d,5040)$. Once $k\bmod 5040$ is fixed, the tests within group
+$q>1$ depend only on $k\bmod q$. For any subset of signs, count the lifts
+on which every sign in the subset survives its group. Multiplication over
+the groups is exact by the Chinese remainder theorem. Adding over the
+5040 base residues and applying inclusion-exclusion gives the fraction
+on which all four signs have a divisor. Summing the four single-sign
+survivor counts gives the upper bound for $a(n)$. An incomplete final
+period contributes at most $4P$ signed candidates, so it does not affect
+the limiting bound.
+
+Run `python3 periodic_cover.py` for the exact period and integer counts.
+It first checks the algorithm against direct enumeration on a 420-class
+example. Two implementations gave the same full-period values, with
+fractions 0.5330014960 for all-four coverage and 0.5676207887 for the
+surviving signed count divided by $P$.
+
+## Why adding polynomial factorizations still leaves candidates
+
+Fix any finite list of sieving primes, and let $L$ be the least common
+multiple of the orders of 3 for the listed primes other than 3 (or 1 if
+none). For every $n>3L$, at least one of $k=L,3L$ has $v_3(k)\ne v_3(n)$.
+As in the finite-divisor argument above, both mixed-sign candidates
+$3^n+3^k-1$ and $3^n-3^k+1$ escape the list. For that $k$, both
+corresponding trinomials are also irreducible over the rationals.
+
+Indeed, Ljunggren's trinomial theorem implies that any reducible
+$x^n+s x^k+c$ with $n>k>0$ has a root of unity as a zero.
+If $z$ were such a zero, the two unit complex numbers $z^n/c$ and
+$s z^k/c$ would sum to $-1$, so they would be the two primitive cube
+roots of unity. Multiplication by a sign preserves the 3-part of the
+order. Thus $z^n$ and $z^k$ both have order with 3-adic valuation one.
+Writing $m$ for the order of $z$ gives
+$v_3(n)=v_3(k)=v_3(m)-1$, contrary to our choice.
+Polynomial irreducibility leaves open the possibility of integer
+factors at $x=3$. Those factors are exactly the kind this argument misses.
+[Ljunggren, as stated in Boyd, Martin and Thom, Lemma 4.1](https://doi.org/10.1112/S1461157014000436)
+
+## Four additional zero candidates ruled out
+
+We selected indices with a high proportion of small-divisor hits in a
+preliminary periodic sieve. Each of the following has a certified prime
+of the form $3^n-3^k+1$, with Pocklington base 2.
+
+| $n$ | $k$ |
+|---:|---:|
+| 7499 | 5820 |
+| 7621 | 6793 |
+| 9659 | 6920 |
+| 11359 | 9167 |
+
+The same `verify.py` checks all four. These are isolated indices beyond
+the consecutive check through 7402. They supply no count for the intervening
+terms.
+
+## A conditional consequence for arbitrarily high coverage
+
+Assume the generalized Riemann hypothesis and Hypothesis 1.2 of Olli
+Järviniemi and Joni Teräväinen's *Composite values of shifted exponentials*.
+Under those assumptions, **$\liminf_{n\to\infty}a(n)/n=0$**. The following
+is our application of their second-moment estimate to A196698. Even a
+sequence with $a(n)=1$ for every $n$ would satisfy this conclusion.
+[Järviniemi and Teräväinen, especially Section 5, equations (5.1)–(5.2)](https://arxiv.org/pdf/2010.01789)
+
+First fix $b$ in $\{-28,-26,26,28\}$. For every $\delta>0$ there is a
+finite set of primes whose divisibility classes for $3^k-b$ cover a
+fraction greater than $1-\delta$ of a common period. Here is why the
+paper's estimate supplies this *finite periodic* assertion. Take the
+authors' primes up to $\sqrt x$ and count their congruence hits with the
+random exponent uniform on a full common period. A single congruence
+class has probability $1/d$ for its period $d$. Two compatible classes
+have joint probability equal to the reciprocal of the lcm of their
+periods; incompatible classes have probability zero.
+
+Compare these moments to those for the paper's variable on $[1,x]$.
+Rounding the count of each class, and restoring the excluded least
+representative of each class, change each single or pair probability
+by $O(1/x)$. Summed over all pairs the discrepancy is
+$O(\pi(\sqrt x)^2/x)=o(1)$, and the first-moment discrepancy is smaller.
+Consequently the full-period hit count $H$ inherits their estimates
+$\mathbb E H\to\infty$ and
+$\mathbb E(H^2)/(\mathbb E H)^2\to1$. Chebyshev's inequality now gives
+$\Pr(H=0)\to0$, proving the finite periodic assertion.
+
+To transfer it to the two exponents, fix $\varepsilon>0$ and take such a
+prime set for each of the four shifts with $\delta<\varepsilon/4$. Let $D$
+be a common multiple of the orders of 3 modulo all the selected primes.
+For $n\equiv3\pmod D$, the divisibility of $3^n+s3^k+c$ is tested by
+$3^k-b$ with $b=-s(27+c)$. In every full period of $k$, fewer than
+$\varepsilon D$ signed candidates survive in total. For sufficiently
+large $n$, every selected divisor is proper. The incomplete period at the
+end contributes at most $4D$ candidates. Thus along this progression
+$a(n)\le\varepsilon n+4D$. Taking arbitrarily small $\varepsilon$ proves
+the conditional result. The period depends on $\varepsilon$; this bound
+provides no index with zero survivors.
