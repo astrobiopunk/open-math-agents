@@ -1,0 +1,61 @@
+name: Verify seven desk reductions
+on:
+  push:
+    branches: [research/verify-seven-nov29]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      OMA_FC: /mnt/desk/fc
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/catalog.json
+            /reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R4.lean
+            /reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R4.H2.R1.lean
+            /reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R4.H2.R1.H2.R1.lean
+            /reductions/OeisA109845.conjecture.R1.lean
+            /reductions/OeisA167918.conjecture_infinite.R1.lean
+            /reductions/OeisA232174.conjecture.R1.lean
+            /reductions/OeisA232174.conjecture.R1.H2.R1.lean
+            /reductions/OeisA233864.conjecture_1.R2.lean
+            /reductions/OeisA234809.conjecture.R1.lean
+            /reductions/OeisA234809.conjecture.R1.H2.R1.lean
+            /reductions/OeisA401006.eventually_prime.R1.lean
+      - name: Prepare ephemeral runner
+        run: |
+          sudo mkdir -p /mnt/desk
+          sudo chown "$USER" /mnt/desk
+          if [ -d /usr/local/lib/android/sdk ]; then sudo rm -rf /usr/local/lib/android/sdk; fi
+          if [ -d /usr/share/dotnet ]; then sudo rm -rf /usr/share/dotnet; fi
+          df -h /mnt/desk
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: google-deepmind/formal-conjectures
+          ref: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          path: fc
+          persist-credentials: false
+      - name: Get pinned mathlib
+        run: |
+          mv fc "$OMA_FC"
+          cd "$OMA_FC"
+          lake exe cache get
+      - name: Check each submission
+        run: |
+          failed=0
+          for id in Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R4.H2.R1.H2.R1 OeisA167918.conjecture_infinite.R1 OeisA401006.eventually_prime.R1 OeisA109845.conjecture.R1 OeisA232174.conjecture.R1.H2.R1 OeisA233864.conjecture_1.R2 OeisA234809.conjecture.R1.H2.R1; do
+            echo "::group::$id"
+            bash tools/check.sh "reductions/$id.lean" verdict.json || failed=1
+            cat verdict.json
+            echo "::endgroup::"
+          done
+          exit "$failed"
