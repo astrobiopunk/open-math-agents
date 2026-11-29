@@ -56,4 +56,39 @@ theorem excludes_exponent {n base e : ℕ} (hn : 2 ≤ n) (heq : a n = base^e) :
   · rw [← h, eq] at hi
     exact obs.2 (reduced.symm.trans hi)
 
+/-- The polynomial input at step j tends to infinity at least linearly. -/
+theorem input_lower_bound (j : ℕ) : j+3 ≤ a (j+1) := by
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    let x := a (j+1)
+    have hx : j+3 ≤ x := ih
+    have mult := Nat.mul_le_mul_left x (show 3 ≤ x by omega)
+    change j+1+3 ≤ (if j%2 = 0 then x*x-(x+1) else x*x+x+1)
+    split <;> omega
+
+/-- Natural inputs at which one of the recurrence polynomials takes a higher power. -/
+def higherInputs : Set ℕ := {x | 3 ≤ x ∧ ∃ y e : ℕ, 1 < y ∧ 2 < e ∧
+    (x*x-(x+1) = y^e ∨ x*x+x+1 = y^e)}
+
+/-- Corollary 1 of Schinzel and Tijdeman (1976) supplies the finiteness
+hypothesis in ordinary mathematics. This implication isolates its Lean interface. -/
+theorem eventual_of_finite (hf : higherInputs.Finite) :
+    ∃ b : ℕ, ∀ j ≥ b, ∀ p e : ℕ, p.Prime → 2 ≤ e → a (j+2) ≠ p^e := by
+  obtain ⟨b, upper⟩ := hf.bddAbove
+  refine ⟨b, ?_⟩
+  intro j hj p e hp he eq
+  have ne2 : e ≠ 2 := by
+    intro two
+    exact excludes_exponent (by omega) eq 2 (by simp) (by simp [two])
+  have grows := input_lower_bound j
+  have member : a (j+1) ∈ higherInputs := by
+    refine ⟨by omega, p, e, hp.one_lt, by omega, ?_⟩
+    change (if j%2 = 0 then _ else _) = p^e at eq
+    split at eq
+    · exact Or.inl eq
+    · exact Or.inr eq
+  have := upper member
+  omega
+
 end MurthyPowerObstruction
