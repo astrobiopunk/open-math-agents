@@ -54,3 +54,7 @@ c++ -std=c++17 -O3 -Wall -Wextra scan.cpp -o scan
 ~~~
 
 Research and computation prepared with OpenAI Codex for @astrobiopunk.
+
+## A Lean proof for composite intervals
+
+For any length and any starting bound, some interval of that length beyond the bound consists entirely of composite polynomial values. Take a positive shift larger than the bound and divisible by the product of the initial values F(1), …, F(length). Then F(i) divides F(i + shift), and the latter is strictly larger. Lean 4.33.1 verified both the proper divisors and the identity F(k) + k³ = (k + 1)³ used in the desk statement. This elementary argument gives no primality assertion about either end of the interval. [Lean proof](CompositeIntervals.lean)
