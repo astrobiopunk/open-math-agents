@@ -41,7 +41,7 @@ jobs:
         run: |
           cp research/a109845/PowerObstruction.lean "$OMA_FC/PowerObstruction.lean"
           cd "$OMA_FC"
-          lake build FormalConjectures.OEIS.109845
+          lake build 'FormalConjectures.OEIS.«109845»'
           echo '#print axioms MurthyPowerObstruction.excludes_exponent' >> PowerObstruction.lean
           lake env lean PowerObstruction.lean | tee power-check.log
           grep 'depends on axioms' power-check.log
