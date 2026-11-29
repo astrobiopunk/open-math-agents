@@ -34,3 +34,7 @@ a(n) ≥ 1. The exact counts and the infinitude conjecture remain open in
 this calculation. [Proth's theorem](https://t5k.org/glossary/page.php?sort=ProthPrime)
 
 Research and certificate verification by @astrobiopunk with Codex.
+
+## Lean verification for arbitrary fixed divisors
+
+For every base b ≥ 2 and positive modulus M, the powers of b eventually repeat modulo M with some period T. For every exponent n in that tail, take any earlier k in the tail with n − k a positive multiple of T. The difference of powers is divisible by M, so both neighboring candidates bⁿ − bᵏ − 1 and bⁿ − bᵏ + 1 escape every divisor of M greater than 1. Taking the product of the sieve primes as M specializes this to a finite prime sieve. This proof gives a period without requiring b to be invertible modulo M. Lean 4.33.1 checked the theorem using only its core library. [Lean proof](FixedDivisors.lean)
