@@ -70,7 +70,7 @@ For the 999,999 starts from 2 through 1,000,000, the exact cumulative counts are
 
 The remaining 47,423 starts had no prime in this 30-step window. The program checks each computed factorization by multiplication and proves each factor prime with FLINT. It reuses known distances to a prime when paths merge. The run matched all 10,000 published one-step values and the terminal prime for all 3,593 starts for which the scan established an endpoint present in the published table. An independent trial-division computation also reproduced the first six histogram bins for starts through 3,000. [FLINT primality tests](https://flintlib.org/doc/fmpz.html) · [A401006 one-step table, Derek Steinkamp](https://oeis.org/A401006/b401006.txt) · [A397122 endpoint table, Michael S. Branicky with initial terms by Steinkamp](https://oeis.org/A397122/b397122.txt)
 
-The endpoint table ends at 3,686. The orbit starting at 3,687 stays composite through at least step 165, where it has 88 digits. The included factor trace for 3,687 can be replayed without factoring its large intermediate values again. Each intermediate row contains the step, the value and its full prime factorization. The final row states its primality status.
+The endpoint table ends at 3,686. The orbit starting at 3,687 stays composite through at least step 171, where it has 92 digits. The included factor trace for 3,687 can be replayed without factoring its large intermediate values again. Each intermediate row contains the step, the value and its full prime factorization. The final row states its primality status.
 
 Run from this directory with Python and python-flint (verified with version 0.9.0).
 
